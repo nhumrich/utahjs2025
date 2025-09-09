@@ -1,0 +1,47 @@
+# Demo dependencies and build artifacts
+demo/node_modules/
+demo/dist/
+demo/.vite/
+demo/npm-debug.log*
+demo/yarn-debug.log*
+demo/yarn-error.log*
+demo/pnpm-debug.log*
+
+# Demo environment variables
+demo/.env
+demo/.env.local
+demo/.env.development.local
+demo/.env.test.local
+demo/.env.production.local
+
+# Demo cache directories
+demo/.cache/
+demo/.parcel-cache/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+
+# ESLint cache
+demo/.eslintcache
+
+# Coverage directory
+demo/coverage/
+demo/*.lcov
+
+.claude/

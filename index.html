@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>The Eventful API</title>
+    <meta charset="utf-8">
+    <style>
+      @import url(https://fonts.googleapis.com/css?family=Yanone+Kaffeesatz);
+      @import url(https://fonts.googleapis.com/css?family=Droid+Serif:400,700,400italic);
+      @import url(https://fonts.googleapis.com/css?family=Ubuntu+Mono:400,700,400italic);
+
+      body { 
+        font-family: 'Droid Serif'; 
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      
+      .remark-slide-content {
+        background: #fff;
+        color: #333;
+        padding: 2em 4em;
+        font-size: 26px;
+      }
+      
+      h1, h2, h3 {
+        font-family: 'Yanone Kaffeesatz';
+        font-weight: normal;
+        color: #2c3e50;
+      }
+      
+      h1 {
+        font-size: 3em;
+        text-align: center;
+        margin-bottom: 0;
+      }
+      
+      h2 {
+        font-size: 2.2em;
+        color: #3498db;
+        border-bottom: 2px solid #3498db;
+        padding-bottom: 10px;
+      }
+      
+      h3 {
+        font-size: 1.8em;
+        color: #e74c3c;
+      }
+      
+      .remark-code, .remark-inline-code { 
+        font-family: 'Ubuntu Mono';
+        background: #f8f9fa;
+        border-radius: 4px;
+      }
+      
+      .remark-code {
+        padding: 1em;
+        font-size: 18px;
+        line-height: 1.4;
+      }
+      
+      .remark-inline-code {
+        padding: 2px 6px;
+        font-size: 22px;
+      }
+      
+      .title-slide {
+        text-align: center;
+        background: linear-gradient(135deg, #667eea, #764ba2, #4c63d2, #8b5a9c, #667eea);
+        background-size: 200% 200%;
+        animation: gradientShift 30s cubic-bezier(0.4, 0.0, 0.6, 1.0) infinite;
+        color: white;
+        position: relative;
+      }
+      
+      .title-slide h1 {
+        color: white;
+        font-size: 3.5em;
+        margin-bottom: 0.5em;
+      }
+      
+      .title-slide h2 {
+        color: #ecf0f1;
+        font-size: 1.8em;
+        border: none;
+        font-weight: 300;
+      }
+      
+      .title-slide h3 {
+        color: #bdc3c7;
+        font-size: 1.2em;
+        margin-top: 2em;
+      }
+      
+      .title-slide h4 {
+        color: #bdc3c7;
+        font-size: 1.2em;
+        position: absolute;
+        bottom: 2em;
+        left: 50%;
+        transform: translateX(-50%);
+        margin: 0;
+      }
+      
+      .center {
+        text-align: center;
+      }
+      
+      .middle {
+        vertical-align: middle;
+      }
+      
+      .large {
+        font-size: 2em;
+      }
+      
+      .huge {
+        font-size: 15em;
+      }
+      
+      .door-svg {
+        width: 300px;
+        height: 400px;
+        fill: #3498db;
+      }
+      
+      .remark-slide-number {
+        display: none;
+      }
+      
+      .medium {
+        font-size: 1.5em;
+      }
+      
+      .small {
+        font-size: 0.8em;
+      }
+      
+      .small-code .remark-code {
+        font-size: 14px;
+      }
+      
+      .compact h1 {
+        font-size: 1.8em;
+        margin-bottom: 0.1em;
+        margin-top: 0.1em;
+      }
+      
+      .compact h2 {
+        font-size: 1.2em;
+        margin-bottom: 0.2em;
+        margin-top: 0.1em;
+        padding-bottom: 2px;
+      }
+      
+      .compact h3 {
+        font-size: 1.1em;
+        margin-bottom: 0.1em;
+      }
+      
+      .red { color: #e74c3c; }
+      .green { color: #27ae60; }
+      .blue { color: #3498db; }
+      .orange { color: #f39c12; }
+      
+      .before {
+        background: #ffe6e6;
+        border-left: 4px solid #e74c3c;
+        padding: 1em;
+        margin: 1em 0;
+      }
+      
+      .after {
+        background: #e6f7e6;
+        border-left: 4px solid #27ae60;
+        padding: 1em;
+        margin: 1em 0;
+      }
+      
+      .highlight {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 4px;
+        padding: 1em;
+        margin: 1em 0;
+      }
+      
+      .emoji {
+        font-size: 1.5em;
+      }
+      
+      .flow-chart {
+        text-align: center;
+        font-size: 1.2em;
+        line-height: 2;
+      }
+      
+      .flow-chart .arrow {
+        font-size: 2em;
+        color: #3498db;
+      }
+      
+      .benefits li {
+        margin: 0.8em 0;
+        font-size: 1.1em;
+      }
+      
+      .benefits li:before {
+        content: "✅ ";
+        margin-right: 0.5em;
+      }
+      
+      .problems li {
+        margin: 0.8em 0;
+        font-size: 1.1em;
+      }
+      
+      .problems li:before {
+        content: "❌ ";
+        margin-right: 0.5em;
+      }
+      
+      .speaker-notes {
+        display: none;
+      }
+      
+      /* Animation classes */
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+      
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      
+      @keyframes gradientShift {
+        0% { background-position: 0% 20%; }
+        14% { background-position: 80% 60%; }
+        28% { background-position: 30% 90%; }
+        42% { background-position: 95% 25%; }
+        56% { background-position: 15% 75%; }
+        70% { background-position: 70% 10%; }
+        84% { background-position: 40% 85%; }
+        100% { background-position: 0% 20%; }
+      }
+    </style>
+  </head>
+  <body>
+    <textarea id="source">
+
+name: title
+class: title-slide
+
+# The Eventful API
+## Rethinking Frontend State from the Server Down
+
+
+#### UtahJS 2025 • Nick Humrich
+
+???
+
+---
+
+class: center, middle
+
+<svg class="door-svg" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+  <rect x="10" y="10" width="80" height="120" rx="5" ry="5" stroke="#5d4037" stroke-width="3" fill="#8d6e63"/>
+  <rect x="15" y="15" width="70" height="110" fill="#6d4c41"/>
+  <rect x="20" y="20" width="25" height="30" fill="#795548"/>
+  <rect x="55" y="20" width="25" height="30" fill="#795548"/>
+  <rect x="20" y="60" width="25" height="30" fill="#795548"/>
+  <rect x="55" y="60" width="25" height="30" fill="#795548"/>
+  <rect x="20" y="100" width="60" height="15" fill="#795548"/>
+  <circle cx="75" cy="70" r="5" fill="#ffd700" stroke="#b8860b" stroke-width="1"/>
+  <circle cx="75" cy="70" r="3" fill="#ffeb3b"/>
+</svg>
+
+???
+Cascading effect of fixing a squeaky door hinge
+
+- Start with one simple task
+- Each task reveals another task that needs doing
+- Before you know it, you're deep in a rabbit hole
+- This cascading complexity is the heart of our frontend state problem
+
+---
+
+class: compact
+
+# Simple Task App
+## Just the basics
+
+```javascript
+// Our simple task list
+const tasks = [
+  { id: 1, title: "Buy milk", completed: false },
+  { id: 2, title: "Walk dog", completed: true }
+]
+
+// When user completes a task
+const completeTask = async (taskId) => {
+  await fetch(`/api/tasks/${taskId}`, { 
+    method: 'PUT',
+    body: JSON.stringify({ completed: true })
+  })
+  
+  // Refresh the list
+  const updatedTasks = await fetch('/api/tasks').then(r => r.json())
+  setTasks(updatedTasks)
+}
+```
+
+???
+- Start with the simplest possible case
+- This is beautiful in its simplicity
+- REST works perfectly for this use case
+- One action, one refresh, totally manageable
+- This is where most tutorials stop, but real apps don't stay this simple
+
+---
+
+class: center, middle, large
+
+# But then... requirements change
+
+---
+
+class: compact
+
+# Adding a Progress Bar
+
+## "Can we show completion progress?"
+
+```javascript
+// Now we have to manually keep things in sync
+
+const completeTask = async (taskId) => {
+  // 1. Update the task
+  await fetch(`/api/tasks/${taskId}`, { 
+    method: 'PUT',
+    body: JSON.stringify({ completed: true })
+  })
+  
+  // 2. Refresh the task list
+  const updatedTasks = await fetch('/api/tasks').then(r => r.json())
+  setTasks(updatedTasks)
+  
+  // 3. Don't forget the progress bar!
+  const progress = await fetch('/api/progress').then(r => r.json())
+  setProgress(progress)
+}
+```
+
+???
+- Product says "can we add a progress bar?"
+- Now we have to remember to update both pieces
+- What if we forget to update the progress bar?
+- Still manageable, but complexity is creeping in
+
+---
+
+class: compact
+
+# Adding Team Features
+
+## "Can we show team stats and leaderboards?"
+
+```javascript
+const completeTask = async (taskId) => {
+  // 1. Update the task
+  await fetch(`/api/tasks/${taskId}`, { 
+    method: 'PUT',
+    body: JSON.stringify({ completed: true })
+  })
+  
+  // Now we have to manually orchestrate everything 😰
+  await Promise.all([
+    // 2. Don't forget the task list
+    fetch('/api/tasks').then(r => r.json()).then(setTasks),
+    // 3. Don't forget the progress bar
+    fetch('/api/progress').then(r => r.json()).then(setProgress),
+    // 4. Don't forget team stats
+    fetch('/api/team-stats').then(r => r.json()).then(setTeamStats),
+    // 5. Don't forget the leaderboard
+    fetch('/api/leaderboard').then(r => r.json()).then(setLeaderboard)
+  ])
+}
+```
+
+???
+- Add team stats, leaderboards  
+- Now we have complex orchestration code
+- What if one API call fails? 
+- What if we forget to update something?
+- This is getting ridiculous
+- But wait, it gets worse...
+
+---
+
+# Todo App V4 - Dependencies
+
+## Version 4: Task Dependencies (The Nightmare) 😱
+
+```javascript
+// Complete a blocking task:
+// 1. PUT /tasks/1 { completed: true }
+// 2. GET /tasks (some tasks might be unblocked!)
+// 3. GET /progress (changed!)
+// 4. GET /team-stats (changed!)
+// 5. GET /notifications (new unblocked tasks!)
+
+// But which tasks got unblocked? 🤷‍♂️
+```
+
+.center.red.large[
+**We have no idea what changed, so we refetch EVERYTHING**
+]
+
+???
+- Task dependencies break everything
+- Complete one task, unknown tasks get unblocked
+- We have no idea what changed
+- So we refetch everything
+- This is the point where developers start crying
+
+---
+
+class: center, middle
+
+# "But Wait! What About GraphQL?" 🤔
+
+---
+
+# The GraphQL Interlude
+
+```graphql
+mutation CompleteTask($id: ID!) {
+  completeTask(id: $id) {
+    id
+    completed
+    # Now what? Which fields changed elsewhere?
+  }
+}
+```
+
+.highlight[
+**GraphQL solves over-fetching...**
+
+**But mutations still don't tell us what changed elsewhere**
+
+**You end up refetching giant queries**
+
+**Same problem, different syntax** 🤷‍♀️
+]
+
+???
+- GraphQL solves over-fetching
+- But mutations still don't tell us what changed
+- You end up refetching giant queries
+- Same problem, different syntax
+- We need a fundamentally different approach
+
+---
+
+class: center, middle, large
+
+# What if APIs told us what happened?
+
+💡
+
+---
+
+# Event-Driven API Responses
+
+## The Eventful API Approach
+
+.before[
+**Instead of:** `DELETE /tasks/123 → 204 No Content`
+]
+
+.after[
+**Return this:**
+```javascript
+{
+  "events": [
+    { "type": "task.deleted", "taskId": 123 },
+    { "type": "task.unblocked", "taskId": 456 },
+    { "type": "task.unblocked", "taskId": 789 },
+    { "type": "progress.updated", "value": 0.75 },
+    { "type": "team_stats.updated", "completedToday": 5 }
+  ]
+}
+```
+]
+
+.center.green[
+**Frontend knows exactly what to update!**
+]
+
+???
+- Instead of returning 'what is'
+- Return 'what happened'
+- Every state change is explicit
+- Frontend knows exactly what to update
+- No guessing, no refetching everything
+
+---
+
+# React Implementation
+
+## TanStack Query + Event Processing
+
+```javascript
+const eventProcessor = {
+  'task.deleted': (event) => {
+    queryClient.setQueryData(['tasks'], old => 
+      old.filter(task => task.id !== event.taskId)
+    )
+  },
+  'task.unblocked': (event) => {
+    queryClient.setQueryData(['tasks'], old =>
+      old.map(task => 
+        task.id === event.taskId 
+          ? { ...task, blocked: false }
+          : task
+      )
+    )
+  },
+  'progress.updated': (event) => {
+    queryClient.setQueryData(['progress'], event.value)
+  }
+}
+```
+
+.center.green[
+**Events update cache surgically • No more invalidateQueries() • staleTime: Infinity**
+]
+
+???
+- Events update cache surgically
+- No more invalidateQueries()
+- staleTime: Infinity because events keep us fresh
+- Each event handler is simple and focused
+
+---
+
+# Before vs After
+
+.before[
+**Before: Orchestration Nightmare**
+```javascript
+const completeTask = async (id) => {
+  await deleteTask(id)
+  await Promise.all([
+    refetchTasks(),
+    refetchProgress(), 
+    refetchTeamStats(),
+    refetchNotifications()
+  ])
+}
+```
+]
+
+.after[
+**After: Declarative Bliss**
+```javascript
+const completeTask = async (id) => {
+  const { events } = await deleteTask(id)
+  processEvents(events)
+}
+```
+]
+
+.center.large.green[
+**From 5 API calls to 1** 📡 → 📡
+]
+
+???
+- Before: complex orchestration, multiple API calls, loading states everywhere
+- After: single API call, declarative event processing
+- Code becomes simple and maintainable
+
+---
+
+class: center, middle, large
+
+# Let me show you this in action
+
+🎬
+
+---
+
+# Live Demo
+
+## Task Dependency Scenario
+
+1. **Traditional approach:** Complete blocking task → Multiple spinners 🔄🔄🔄
+2. **Eventful API:** Same action → Instant updates ⚡
+3. **Network tab:** 1 request vs 5 📡
+
+.center[
+*[Demo the actual application showing before/after behavior]*
+]
+
+???
+- Show complex task list with dependencies
+- Complete a blocking task (traditional way - multiple spinners)
+- Same action with eventful API (instant updates)
+- Show the network tab (1 request vs 5)
+- This is where the magic happens - seeing it in action
+
+---
+
+# Why This Works
+
+.benefits[
+- **Predictable Updates** - Know exactly what changed
+- **Single Source of Truth** - Server owns all state logic  
+- **Instant UI** - No more loading spinners
+- **Declarative Components** - No API orchestration
+- **Scalable** - Add features without cascade complexity
+- **Real-time Ready** - Same events work for WebSockets
+- **Debuggable** - Event logs tell the whole story
+]
+
+???
+- Each benefit addresses a real pain point
+- Predictable updates eliminate guesswork
+- Server centralization prevents frontend logic duplication
+- Instant UI improves user experience
+- Declarative code is easier to maintain
+- Scales naturally as complexity grows
+
+---
+
+# When to Use This
+
+.green[
+## **Perfect For:**
+- Complex, interconnected data
+- Real-time collaboration needs
+- Apps with lots of derived state
+- Teams tired of cache invalidation hell
+- When user actions have cascading effects
+]
+
+.orange[
+## **Maybe Overkill For:**
+- Simple CRUD apps
+- Mostly read-only data
+- Small teams with simple needs
+- When complexity is truly minimal
+]
+
+???
+- Be honest about when this pattern makes sense
+- Don't oversell - it's not always the right solution
+- Complex interconnected data is the sweet spot
+- Simple CRUD might not need this level of sophistication
+
+---
+
+# Getting Started
+
+## Implementation Tips
+
+1. **Start Small** - Convert one complex mutation
+2. **Event Schema** - Design consistent event format
+3. **Error Handling** - Events can include error states
+4. **Debugging** - Event logs are amazing for debugging
+5. **Backend First** - Your API layer needs to think in events
+6. **Team Buy-in** - Get backend and frontend aligned
+
+.highlight[
+**Pro tip:** Wrap existing APIs with event generators to start migrating gradually
+]
+
+???
+- Start small to prove the concept
+- Consistent event schema is crucial
+- Error handling through events is powerful
+- Event logs make debugging much easier
+- Backend team needs to understand the pattern
+- Migration strategy is important for existing apps
+
+---
+
+# Questions?
+
+.center[
+## **The Eventful API**
+### *Rethinking Frontend State from the Server Down*
+
+**Contact:**
+- **Email:** nick@humrich.us
+- **Twitter:** @nickhumrich
+- **GitHub:** github.com/nhumrich
+
+### **Slides:** github.com/nhumrich/utahjs2025
+]
+
+???
+- Open for questions
+- Provide contact info for follow-up
+- Make slides available
+
+---
+
+class: center, middle, title-slide
+
+# Thank You!
+
+## "Stop refetching everything."
+## "Start listening to what happened."
+
+### UtahJS 2025
+
+???
+- Memorable closing
+- Reinforce the core message
+- Thank the audience
+
+    </textarea>
+    <script src="https://remarkjs.com/downloads/remark-latest.min.js">
+    </script>
+    <script>
+      var slideshow = remark.create({
+        highlightStyle: 'github',
+        highlightLines: true,
+        countIncrementalSlides: false,
+        ratio: '16:9'
+      });
+    </script>
+  </body>
+</html>
