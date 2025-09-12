@@ -1,5 +1,5 @@
 import React from 'react'
-import { CheckCircle, Circle, Trash2, Clock } from 'lucide-react'
+import { Check, Square, Trash2, Clock } from 'lucide-react'
 import { AddTaskForm } from './AddTaskForm'
 
 export function TaskList({ 
@@ -13,76 +13,89 @@ export function TaskList({
 }) {
   if (isLoading) {
     return (
-      <div className="task-list">
-        <h3>Tasks</h3>
-        <div className="loading-overlay">
-          <div className="loading-spinner"></div>
+      <div className="space-y-3">
+        <div className="flex items-center justify-center p-8">
+          <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
         </div>
       </div>
     )
   }
 
   return (
-    <div className="task-list">
-      <h3>Tasks</h3>
+    <div className="space-y-3">
       {tasks.map(task => (
-        <div 
-          key={task.id} 
-          className={`task-item ${task.completed ? 'completed' : ''} ${task.blocked ? 'blocked' : ''}`}
+        <div
+          key={task.id}
+          className={`flex items-center space-x-3 p-3 rounded-lg border transition-all ${
+            task.completed 
+              ? 'bg-green-50 border-green-200' 
+              : task.blocked
+              ? 'bg-yellow-50 border-yellow-200'
+              : 'bg-white border-gray-200 hover:border-gray-300'
+          }`}
         >
           <button
-            className="task-checkbox"
             onClick={() => onCompleteTask(task.id)}
-            disabled={task.completed || task.blocked || completingTaskId === task.id}
-            style={{ 
-              background: 'none', 
-              border: 'none', 
-              cursor: task.completed || task.blocked ? 'not-allowed' : 'pointer',
-              opacity: completingTaskId === task.id ? 0.5 : 1
-            }}
+            disabled={task.blocked || completingTaskId === task.id}
+            className={`flex items-center justify-center w-5 h-5 rounded border-2 transition-colors ${
+              completingTaskId === task.id
+                ? 'opacity-50 cursor-not-allowed'
+                : task.completed
+                ? 'bg-green-600 border-green-600 text-white'
+                : task.blocked
+                ? 'border-yellow-500 cursor-not-allowed'
+                : 'border-gray-300 hover:border-green-500'
+            }`}
           >
             {task.completed ? (
-              <CheckCircle size={20} color="#27ae60" />
+              <Check size={12} />
             ) : task.blocked ? (
-              <Clock size={20} color="#f39c12" />
+              <Clock size={12} className="text-yellow-600" />
             ) : (
-              <Circle size={20} color="#6c757d" />
+              <Square size={12} className="opacity-0" />
             )}
           </button>
           
-          <span className="task-title">
+          <span
+            className={`flex-1 text-sm transition-all ${
+              task.completed 
+                ? 'text-green-700 line-through' 
+                : task.blocked
+                ? 'text-yellow-700'
+                : 'text-gray-900'
+            }`}
+          >
             {task.title}
             {task.blocked && (
-              <span className="task-dependency">
+              <span className="text-xs text-yellow-600 ml-2">
                 (blocked by task #{task.blockedBy})
               </span>
             )}
           </span>
-          
-          <button
-            onClick={() => onDeleteTask(task.id)}
-            disabled={completingTaskId === task.id}
-            style={{
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              color: '#e74c3c',
-              opacity: completingTaskId === task.id ? 0.5 : 1
-            }}
-          >
-            <Trash2 size={16} />
-          </button>
+
+          {onDeleteTask && (
+            <button
+              onClick={() => onDeleteTask(task.id)}
+              disabled={completingTaskId === task.id}
+              className={`flex items-center justify-center w-5 h-5 rounded transition-colors ${
+                completingTaskId === task.id
+                  ? 'opacity-50 cursor-not-allowed'
+                  : 'text-gray-400 hover:text-red-600 hover:bg-red-50'
+              }`}
+              title="Delete task"
+            >
+              <Trash2 size={12} />
+            </button>
+          )}
           
           {completingTaskId === task.id && (
-            <div style={{ marginLeft: '1rem' }}>
-              <div className="loading-spinner" style={{ width: '16px', height: '16px' }}></div>
-            </div>
+            <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
           )}
         </div>
       ))}
       
       {onAddTask && (
-        <div style={{ marginTop: '1rem' }}>
+        <div className="mt-4">
           <AddTaskForm 
             onAddTask={onAddTask}
             isSubmitting={isAddingTask}

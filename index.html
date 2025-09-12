@@ -14,8 +14,8 @@
       }
       
       .remark-slide-content {
-        background: #fff;
-        color: #333;
+        background: #1a1a2e;
+        color: #e8e8e8;
         padding: 2em 4em;
         font-size: 26px;
       }
@@ -23,7 +23,7 @@
       h1, h2, h3 {
         font-family: 'Yanone Kaffeesatz';
         font-weight: normal;
-        color: #2c3e50;
+        color: #ffffff;
       }
       
       h1 {
@@ -34,25 +34,26 @@
       
       h2 {
         font-size: 2.2em;
-        color: #3498db;
-        border-bottom: 2px solid #3498db;
+        color: #64b5f6;
+        border-bottom: 2px solid #64b5f6;
         padding-bottom: 10px;
       }
       
       h3 {
         font-size: 1.8em;
-        color: #e74c3c;
+        color: #ff7979;
       }
       
       .remark-code, .remark-inline-code { 
         font-family: 'Ubuntu Mono';
-        background: #f8f9fa;
+        background: #2d3748;
+        color: #e2e8f0;
         border-radius: 4px;
       }
       
       .remark-code {
         padding: 1em;
-        font-size: 18px;
+        font-size: 22px;
         line-height: 1.4;
       }
       
@@ -134,7 +135,7 @@
       }
       
       .small-code .remark-code {
-        font-size: 14px;
+        font-size: 22px;
       }
       
       .compact h1 {
@@ -161,25 +162,28 @@
       .orange { color: #f39c12; }
       
       .before {
-        background: #ffe6e6;
-        border-left: 4px solid #e74c3c;
+        background: #4a1c1c;
+        border-left: 4px solid #ff7979;
         padding: 1em;
         margin: 1em 0;
+        color: #ffcccb;
       }
       
       .after {
-        background: #e6f7e6;
-        border-left: 4px solid #27ae60;
+        background: #1c4a2e;
+        border-left: 4px solid #6bcf7f;
         padding: 1em;
         margin: 1em 0;
+        color: #c6f6d5;
       }
       
       .highlight {
-        background: #fff3cd;
-        border: 1px solid #ffeaa7;
+        background: #2a4365;
+        border: 1px solid #4a90b8;
         border-radius: 4px;
         padding: 1em;
         margin: 1em 0;
+        color: #e2e8f0;
       }
       
       .emoji {
@@ -252,10 +256,10 @@ class: title-slide
 # The Eventful API
 ## Rethinking Frontend State from the Server Down
 
-
 #### UtahJS 2025 • Nick Humrich
 
 ???
+Welcome everyone! Today we're talking about a different way to think about frontend state management - from the server down.
 
 ---
 
@@ -274,30 +278,21 @@ class: center, middle
 </svg>
 
 ???
-Cascading effect of fixing a squeaky door hinge
+Let me tell you about the door story. You know that squeaky door hinge? You think "I'll just fix this one thing" - but then you realize you need WD-40, which is in the garage, but the garage door opener is broken, so you need to fix that first, but you need a screwdriver, which is upstairs... This cascading complexity is exactly what happens with frontend state management.
 
-- Start with one simple task
-- Each task reveals another task that needs doing
-- Before you know it, you're deep in a rabbit hole
-- This cascading complexity is the heart of our frontend state problem
+---
+.center[
+<img src="screenshots/phase1.png" style="width: 100%; border: 2px solid #ddd; border-radius: 8px;">
+]
+
+???
+Here's what we're building today - a task management app with dependencies. Notice how some tasks are blocked by others. This is where frontend state gets really tricky.
 
 ---
 
-class: compact
-
-# Simple Task App
-## Just the basics
-
 ```javascript
-// Our simple task list
-const tasks = [
-  { id: 1, title: "Buy milk", completed: false },
-  { id: 2, title: "Walk dog", completed: true }
-]
-
-// When user completes a task
 const completeTask = async (taskId) => {
-  await fetch(`/api/tasks/${taskId}`, { 
+  await fetch(`/api/tasks/${taskId}`, {
     method: 'PUT',
     body: JSON.stringify({ completed: true })
   })
@@ -309,414 +304,413 @@ const completeTask = async (taskId) => {
 ```
 
 ???
-- Start with the simplest possible case
-- This is beautiful in its simplicity
-- REST works perfectly for this use case
-- One action, one refresh, totally manageable
-- This is where most tutorials stop, but real apps don't stay this simple
+Phase 1 starts simple - just complete a task and refresh the list. This is beautiful in its simplicity. REST works perfectly here. One action, one refresh, totally manageable.
 
 ---
 
-class: center, middle, large
-
-# But then... requirements change
-
----
-
-class: compact
-
-# Adding a Progress Bar
-
-## "Can we show completion progress?"
-
-```javascript
-// Now we have to manually keep things in sync
-
-const completeTask = async (taskId) => {
-  // 1. Update the task
-  await fetch(`/api/tasks/${taskId}`, { 
-    method: 'PUT',
-    body: JSON.stringify({ completed: true })
-  })
-  
-  // 2. Refresh the task list
-  const updatedTasks = await fetch('/api/tasks').then(r => r.json())
-  setTasks(updatedTasks)
-  
-  // 3. Don't forget the progress bar!
-  const progress = await fetch('/api/progress').then(r => r.json())
-  setProgress(progress)
-}
-```
+.center[
+<img src="screenshots/phase2.png" style="width: 100%; border: 2px solid #ddd; border-radius: 8px;">
+]
 
 ???
-- Product says "can we add a progress bar?"
-- Now we have to remember to update both pieces
-- What if we forget to update the progress bar?
-- Still manageable, but complexity is creeping in
+But look what happens when we add complexity. The traditional approach requires multiple API calls, each with its own loading state. You get spinners everywhere.
 
 ---
 
-class: compact
-
-# Adding Team Features
-
-## "Can we show team stats and leaderboards?"
-
 ```javascript
 const completeTask = async (taskId) => {
-  // 1. Update the task
-  await fetch(`/api/tasks/${taskId}`, { 
+  // Update the task
+  await fetch(`/api/tasks/${taskId}`, {
     method: 'PUT',
     body: JSON.stringify({ completed: true })
   })
-  
-  // Now we have to manually orchestrate everything 😰
+
   await Promise.all([
-    // 2. Don't forget the task list
+    // Update the task list
     fetch('/api/tasks').then(r => r.json()).then(setTasks),
-    // 3. Don't forget the progress bar
+    // Update the progress bar
     fetch('/api/progress').then(r => r.json()).then(setProgress),
-    // 4. Don't forget team stats
-    fetch('/api/team-stats').then(r => r.json()).then(setTeamStats),
-    // 5. Don't forget the leaderboard
-    fetch('/api/leaderboard').then(r => r.json()).then(setLeaderboard)
   ])
 }
 ```
 
 ???
-- Add team stats, leaderboards  
-- Now we have complex orchestration code
-- What if one API call fails? 
-- What if we forget to update something?
-- This is getting ridiculous
-- But wait, it gets worse...
+Now we have complex orchestration code. What if one API call fails? What if we forget to update something? We have to remember to update everything manually.
 
 ---
 
-# Todo App V4 - Dependencies
-
-## Version 4: Task Dependencies (The Nightmare) 😱
-
-```javascript
-// Complete a blocking task:
-// 1. PUT /tasks/1 { completed: true }
-// 2. GET /tasks (some tasks might be unblocked!)
-// 3. GET /progress (changed!)
-// 4. GET /team-stats (changed!)
-// 5. GET /notifications (new unblocked tasks!)
-
-// But which tasks got unblocked? 🤷‍♂️
-```
-
-.center.red.large[
-**We have no idea what changed, so we refetch EVERYTHING**
+.center[
+<img src="screenshots/phase3.png" style="width: 100%; border: 2px solid #ddd; border-radius: 8px;">
 ]
 
 ???
-- Task dependencies break everything
-- Complete one task, unknown tasks get unblocked
-- We have no idea what changed
-- So we refetch everything
-- This is the point where developers start crying
+With the eventful approach, everything updates instantly. No spinners, no waiting, no orchestration needed.
+
+---
+
+```javascript
+const completeTask = async (taskId) => {
+  // Update the task
+  await fetch(`/api/tasks/${taskId}`, {
+    method: 'PUT',
+    body: JSON.stringify({ completed: true })
+  })
+
+  await Promise.all([
+    // Update the task list
+    fetch('/api/tasks').then(r => r.json()).then(setTasks),
+    // Update the progress bar
+    fetch('/api/progress').then(r => r.json()).then(setProgress),
+    // Update the team stats
+    fetch('/api/team-stats').then(r => r.json()).then(setTeamStats),
+    // Update the leaderboard
+    fetch('/api/leaderboard').then(r => r.json()).then(setLeaderboard),
+  ])
+}
+```
+
+???
+Instead of orchestrating multiple calls, the server tells us exactly what changed through events. We just process them declaratively.
+
+---
+
+.center[
+<img src="screenshots/phase4.png" style="width: 100%; border: 2px solid #ddd; border-radius: 8px;">
+]
+
+???
+Here's the network comparison - traditional approach makes 5+ API calls, eventful makes just 1. The difference is dramatic.
+
+---
+
+```javascript
+const deleteTask = async (taskId) => {
+  // Delete the task
+  await fetch(`/api/tasks/${taskId}`, {
+    method: 'DELETE',
+    body: JSON.stringify({ completed: true })
+  })
+
+  await Promise.all([
+    // Update the task list
+    fetch('/api/tasks').then(r => r.json()).then(setTasks),
+    // Update the progress bar
+    fetch('/api/progress').then(r => r.json()).then(setProgress),
+    // Update the team stats
+    fetch('/api/team-stats').then(r => r.json()).then(setTeamStats),
+    // Update the leaderboard
+    fetch('/api/leaderboard').then(r => r.json()).then(setLeaderboard),
+  ])
+}
+```
+
+???
+The traditional approach scales linearly with complexity. Every new feature means more API calls to coordinate. The eventful approach stays at 1 call regardless of complexity.
+
+---
+
+class: center, middle, large
+
+# Loose Coupling; High Cohesion
+
+???
+This is a fundamental principle in software design, but we've been breaking it in frontend state management.
+
+---
+
+class: compact
+
+.highlight[
+**Cohesion:** How closely related the responsibilities within a module are to each other.
+]
+
+**High Cohesion = Good**
+- All code in a module works toward a single, well-defined purpose
+- Changes to requirements affect fewer modules  
+- Easier to understand, test, and maintain
+
+**Examples:**
+- ✅ A `UserProfile` component that handles user display, editing, and validation
+- ❌ A `Utils` component that handles users, payments, AND notifications
+
+???
+Cohesion is about keeping related things together. High cohesion means a module has a single, clear responsibility.
+
+---
+
+class: compact
+
+.highlight[
+**Coupling:** How much one module depends on the internal workings of another module.
+]
+
+**Loose Coupling = Good**
+- Modules interact through well-defined interfaces
+- Changes to one module don't ripple to others
+- Can swap implementations without breaking other modules
+
+**Examples:**
+- ✅ Components that receive props, don't know where data comes from
+- ❌ Components that know specific API endpoint URLs and data structures
+
+???
+Coupling is about dependencies between modules. Loose coupling means modules can change independently.
 
 ---
 
 class: center, middle
 
-# "But Wait! What About GraphQL?" 🤔
+# "What changes together, lives together"
+
+.highlight[
+ -- Nick's rule of code harmony
+]
+
+???
+This is my personal rule of thumb for deciding module boundaries. If you find yourself constantly updating multiple files for a single feature change, those pieces probably belong together.
 
 ---
 
-# The GraphQL Interlude
+class: compact
+
+**GraphQL**
 
 ```graphql
 mutation CompleteTask($id: ID!) {
   completeTask(id: $id) {
     id
     completed
-    # Now what? Which fields changed elsewhere?
+    # What about progress? Team stats? Unblocked tasks?
   }
 }
 ```
 
-.highlight[
-**GraphQL solves over-fetching...**
+---
 
-**But mutations still don't tell us what changed elsewhere**
+class: compact, small-code
 
-**You end up refetching giant queries**
 
-**Same problem, different syntax** 🤷‍♀️
-]
+```graphql
+query LoadEverythingAfterTaskComplete {
+  tasks { id title completed blocked }
+  progress { value }
+  teamStats { completedToday totalTasks }
+  leaderboard { userId name tasksCompleted rank }
+}
+```
 
 ???
-- GraphQL solves over-fetching
-- But mutations still don't tell us what changed
-- You end up refetching giant queries
-- Same problem, different syntax
-- We need a fundamentally different approach
+GraphQL helps with over-fetching, but mutations still don't tell you what else changed. You end up refetching massive queries, which is just a different form of the same problem.
+
+---
+
+class: small-code
+
+**Redux**
+
+```javascript
+const completeTask = (taskId) => async (dispatch) => {
+  await api.completeTask(taskId)
+  dispatch(updateTask(taskId, { completed: true }))
+}
+
+const TaskList = () => {
+  const tasks = useSelector(state => state.tasks)
+  // ...
+}
+
+const StatsPanel = () => {
+  const stats = useSelector(state => ({
+    completed: state.tasks.filter(t => t.completed).length,
+    total: state.tasks.length
+  }))
+  // ...
+}
+```
+
+???
+Redux actually makes the cohesion problem worse by scattering related state changes across different reducers. Plus you're still duplicating business logic on the frontend.
+
+---
+
+**Context**
+
+```javascript
+const TaskProvider = ({ children }) => {
+  const [tasks, setTasks] = useState([])
+  const [progress, setProgress] = useState(0)
+  const [teamStats, setTeamStats] = useState({})
+  
+  const completeTask = async (taskId) => {
+    await api.completeTask(taskId)
+
+    const [newTasks, newProgress, newStats] = await Promise.all([
+      api.getTasks(),
+      api.getProgress(),
+      api.getTeamStats()
+    ])
+    
+    setTasks(newTasks)
+    setProgress(newProgress.value)
+    setTeamStats(newStats)
+  }
+}
+```
+
+???
+Context keeps related state together (better cohesion), but you're still orchestrating multiple API calls and the component is tightly coupled to specific endpoints.
 
 ---
 
 class: center, middle, large
 
-# What if APIs told us what happened?
+# Orchestration vs Choreography
 
-💡
+???
+Let's talk about two fundamental patterns for coordinating distributed systems.
 
 ---
 
-# Event-Driven API Responses
-
-## The Eventful API Approach
-
-.before[
-**Instead of:** `DELETE /tasks/123 → 204 No Content`
+.highlight[
+**Orchestration:** A central coordinator tells everyone what to do and when.
 ]
 
-.after[
-**Return this:**
+**Characteristics:**
+- Central point of control
+- Explicit sequencing
+- Coordinator knows about all participants
+- Tight coupling to the coordinator
+
+**Example:**
+The conductor tells each musician when to play, how loud, when to stop.
+
+???
+Orchestration has a central brain that coordinates everything. Like a conductor with an orchestra - they know every instrument and tell them exactly what to do.
+
+---
+
+.highlight[
+**Choreography:** Participants coordinate by reacting to events from others.
+]
+
+**Characteristics:**
+- No central coordinator
+- Event-driven reactions
+- Participants only know about events they care about
+- Loose coupling between participants
+
+**Example:**
+Dancers react to the music and each other.
+
+???
+Choreography is more like a dance floor - everyone reacts to the music and what others are doing, but there's no central coordinator telling everyone exactly what to do.
+
+---
+
+class: center, middle, large
+
+## Stop commanding
+# Start listening
+
+???
+The key insight is that we need to communicate differently between client and server.
+
+---
+
+class: small-code
+
 ```javascript
 {
   "events": [
-    { "type": "task.deleted", "taskId": 123 },
-    { "type": "task.unblocked", "taskId": 456 },
-    { "type": "task.unblocked", "taskId": 789 },
-    { "type": "progress.updated", "value": 0.75 },
-    { "type": "team_stats.updated", "completedToday": 5 }
+    { 
+      "topic": "tasks",
+      "type": "task.completed", 
+      "taskId": 1,
+      "task": { id: 1, title: "Design system architecture", completed: true }
+    },
+    { 
+      "topic": "tasks",
+      "type": "task.unblocked", 
+      "taskId": 2,
+      "task": { id: 2, title: "Set up development environment", blocked: false }
+    },
+    ...
   ]
 }
 ```
-]
-
-.center.green[
-**Frontend knows exactly what to update!**
-]
 
 ???
-- Instead of returning 'what is'
-- Return 'what happened'
-- Every state change is explicit
-- Frontend knows exactly what to update
-- No guessing, no refetching everything
+Here's what an event-driven API response looks like. Each event describes exactly what changed, with enough data to update our local state surgically.
 
 ---
-
-# React Implementation
-
-## TanStack Query + Event Processing
 
 ```javascript
-const eventProcessor = {
-  'task.deleted': (event) => {
-    queryClient.setQueryData(['tasks'], old => 
-      old.filter(task => task.id !== event.taskId)
-    )
-  },
-  'task.unblocked': (event) => {
-    queryClient.setQueryData(['tasks'], old =>
-      old.map(task => 
-        task.id === event.taskId 
-          ? { ...task, blocked: false }
-          : task
-      )
-    )
-  },
-  'progress.updated': (event) => {
-    queryClient.setQueryData(['progress'], event.value)
-  }
+const completeTask = () => {
+    mutationFn: API.completeTask,
+    onSuccess: (response) => {
+      processEvents(response.events, topicSubscriptions)
+    }
 }
+// in the stats component
+export function StatsPanel() {
+  const subscribedTopics = ['progress', 'stats']
+  const { data: progress, isLoading: progressLoading } = useQuery({
+    queryKey: ['events'],
+    queryFn: API.getProgress,
+    staleTime: Infinity,
+    initialData: { value: 0 }
+})
 ```
 
-.center.green[
-**Events update cache surgically • No more invalidateQueries() • staleTime: Infinity**
-]
+???
+On the frontend, we have simple event handlers that update our cache surgically. Each handler is focused on one type of change. No orchestration needed.
+
+---
+
+#How do you do event state?
+
+* **Custom DOM events:** `window.dispatchEvent` and `window.addEventListener`
+
+* **TanStack Query** with event object processing
+
+* **Global event registry:** Components register hooks on a shared event object (callback/visitor pattern)
+
+
+---
+
+#How do you recieve events?
+
+* **Array of Events** - JSON object on mutation responses
+
+* **Single-Stream SSE/WebSockets**
+
+* **Multi-Stream SSE**
+
+* **Hybrid Approach** - Mix and Match
 
 ???
-- Events update cache surgically
-- No more invalidateQueries()
-- staleTime: Infinity because events keep us fresh
-- Each event handler is simple and focused
+There are several ways to implement event-driven APIs, each with different trade-offs.
+
 
 ---
 
-# Before vs After
+#Beware of Race Conditions
 
-.before[
-**Before: Orchestration Nightmare**
-```javascript
-const completeTask = async (id) => {
-  await deleteTask(id)
-  await Promise.all([
-    refetchTasks(),
-    refetchProgress(), 
-    refetchTeamStats(),
-    refetchNotifications()
-  ])
-}
-```
-]
-
-.after[
-**After: Declarative Bliss**
-```javascript
-const completeTask = async (id) => {
-  const { events } = await deleteTask(id)
-  processEvents(events)
-}
-```
-]
-
-.center.large.green[
-**From 5 API calls to 1** 📡 → 📡
-]
-
-???
-- Before: complex orchestration, multiple API calls, loading states everywhere
-- After: single API call, declarative event processing
-- Code becomes simple and maintainable
+* **Timestamps/ordered event ids**
+* **Coatcheck Pattern**
 
 ---
-
-class: center, middle, large
-
-# Let me show you this in action
-
-🎬
-
----
-
-# Live Demo
-
-## Task Dependency Scenario
-
-1. **Traditional approach:** Complete blocking task → Multiple spinners 🔄🔄🔄
-2. **Eventful API:** Same action → Instant updates ⚡
-3. **Network tab:** 1 request vs 5 📡
-
-.center[
-*[Demo the actual application showing before/after behavior]*
-]
-
-???
-- Show complex task list with dependencies
-- Complete a blocking task (traditional way - multiple spinners)
-- Same action with eventful API (instant updates)
-- Show the network tab (1 request vs 5)
-- This is where the magic happens - seeing it in action
-
----
-
-# Why This Works
-
-.benefits[
-- **Predictable Updates** - Know exactly what changed
-- **Single Source of Truth** - Server owns all state logic  
-- **Instant UI** - No more loading spinners
-- **Declarative Components** - No API orchestration
-- **Scalable** - Add features without cascade complexity
-- **Real-time Ready** - Same events work for WebSockets
-- **Debuggable** - Event logs tell the whole story
-]
-
-???
-- Each benefit addresses a real pain point
-- Predictable updates eliminate guesswork
-- Server centralization prevents frontend logic duplication
-- Instant UI improves user experience
-- Declarative code is easier to maintain
-- Scales naturally as complexity grows
-
----
-
-# When to Use This
-
-.green[
-## **Perfect For:**
-- Complex, interconnected data
-- Real-time collaboration needs
-- Apps with lots of derived state
-- Teams tired of cache invalidation hell
-- When user actions have cascading effects
-]
-
-.orange[
-## **Maybe Overkill For:**
-- Simple CRUD apps
-- Mostly read-only data
-- Small teams with simple needs
-- When complexity is truly minimal
-]
-
-???
-- Be honest about when this pattern makes sense
-- Don't oversell - it's not always the right solution
-- Complex interconnected data is the sweet spot
-- Simple CRUD might not need this level of sophistication
-
----
-
-# Getting Started
-
-## Implementation Tips
-
-1. **Start Small** - Convert one complex mutation
-2. **Event Schema** - Design consistent event format
-3. **Error Handling** - Events can include error states
-4. **Debugging** - Event logs are amazing for debugging
-5. **Backend First** - Your API layer needs to think in events
-6. **Team Buy-in** - Get backend and frontend aligned
-
-.highlight[
-**Pro tip:** Wrap existing APIs with event generators to start migrating gradually
-]
-
-???
-- Start small to prove the concept
-- Consistent event schema is crucial
-- Error handling through events is powerful
-- Event logs make debugging much easier
-- Backend team needs to understand the pattern
-- Migration strategy is important for existing apps
-
----
-
-# Questions?
-
-.center[
-## **The Eventful API**
-### *Rethinking Frontend State from the Server Down*
-
-**Contact:**
-- **Email:** nick@humrich.us
-- **Twitter:** @nickhumrich
-- **GitHub:** github.com/nhumrich
-
-### **Slides:** github.com/nhumrich/utahjs2025
-]
-
-???
-- Open for questions
-- Provide contact info for follow-up
-- Make slides available
-
----
-
 class: center, middle, title-slide
 
-# Thank You!
 
-## "Stop refetching everything."
-## "Start listening to what happened."
+# "Stop commanding, start listening"
 
-### UtahJS 2025
+**Questions?**
+
+@nhumrich on ~~twitter~~X and UtahJS slack.
 
 ???
-- Memorable closing
-- Reinforce the core message
-- Thank the audience
+Thank you for listening! Any questions about event-driven APIs, frontend state management, or anything else we covered today?
 
     </textarea>
     <script src="https://remarkjs.com/downloads/remark-latest.min.js">

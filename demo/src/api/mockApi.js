@@ -62,7 +62,7 @@ const logRequest = (method, url, type = 'request') => {
 
 const logResponse = (requestId, data, type = 'response') => {
   const timestamp = new Date().toLocaleTimeString()
-  const entry = `[${timestamp}] Response: ${JSON.stringify(data).slice(0, 100)}...`
+  const entry = `[${timestamp}] Response: ${JSON.stringify(data)}`
   networkLog.push({ id: requestId, entry, type, timestamp })
   console.log(entry)
 }
@@ -218,6 +218,7 @@ export const eventfulAPI = {
     if (task) {
       task.completed = true
       events.push({
+        topic: 'tasks',
         type: 'task.completed',
         taskId: taskId,
         task: { ...task, blocked: false }
@@ -227,6 +228,7 @@ export const eventfulAPI = {
       const unblockedTasks = getUnblockedTasks(taskId)
       unblockedTasks.forEach(unblockedTask => {
         events.push({
+          topic: 'tasks',
           type: 'task.unblocked',
           taskId: unblockedTask.id,
           task: { ...unblockedTask, blocked: false }
@@ -236,6 +238,7 @@ export const eventfulAPI = {
       // Update progress
       const newProgress = calculateProgress()
       events.push({
+        topic: 'progress',
         type: 'progress.updated',
         value: newProgress
       })
@@ -243,6 +246,7 @@ export const eventfulAPI = {
       // Update team stats
       const newStats = getTeamStats()
       events.push({
+        topic: 'stats',
         type: 'team_stats.updated',
         stats: newStats
       })
@@ -264,6 +268,7 @@ export const eventfulAPI = {
       // Remove the task
       tasks = tasks.filter(t => t.id !== taskId)
       events.push({
+        topic: 'tasks',
         type: 'task.deleted',
         taskId: taskId
       })
@@ -273,6 +278,7 @@ export const eventfulAPI = {
       unblockedTasks.forEach(task => {
         task.blockedBy = null
         events.push({
+          topic: 'tasks',
           type: 'task.unblocked',
           taskId: task.id,
           task: { ...task, blocked: false }
@@ -282,6 +288,7 @@ export const eventfulAPI = {
       // Update progress
       const newProgress = calculateProgress()
       events.push({
+        topic: 'progress',
         type: 'progress.updated',
         value: newProgress
       })
@@ -289,6 +296,7 @@ export const eventfulAPI = {
       // Update team stats
       const newStats = getTeamStats()
       events.push({
+        topic: 'stats',
         type: 'team_stats.updated',
         stats: newStats
       })
@@ -316,6 +324,7 @@ export const eventfulAPI = {
     
     // Add task creation event
     events.push({
+      topic: 'tasks',
       type: 'task.created',
       task: { ...newTask, blocked: isTaskBlocked(newTask) }
     })
@@ -323,6 +332,7 @@ export const eventfulAPI = {
     // Update progress
     const newProgress = calculateProgress()
     events.push({
+      topic: 'progress',
       type: 'progress.updated',
       value: newProgress
     })
@@ -330,6 +340,7 @@ export const eventfulAPI = {
     // Update team stats
     const newStats = getTeamStats()
     events.push({
+      topic: 'stats',
       type: 'team_stats.updated',
       stats: newStats
     })

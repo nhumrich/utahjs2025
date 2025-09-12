@@ -1,10 +1,17 @@
 import React, { useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Provider } from 'react-redux'
 import { Play, RotateCcw } from 'lucide-react'
+import { store } from '../store/store'
 import Phase1Demo from './phases/Phase1Demo'
 import Phase2Demo from './phases/Phase2Demo'
 import Phase3Demo from './phases/Phase3Demo'
 import Phase4Demo from './phases/Phase4Demo'
+import PhaseReduxDemo from './phases/PhaseReduxDemo'
+import PhaseContextDemo from './phases/PhaseContextDemo'
+import PhaseGraphQLDemo from './phases/PhaseGraphQLDemo'
+import PhaseEventfulDemo from './phases/PhaseEventfulDemo'
+import PhaseSummaryDemo from './phases/PhaseSummaryDemo'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -22,8 +29,13 @@ const PhaseDemo = () => {
   const phases = [
     { id: 1, title: "Simple Tasks"},
     { id: 2, title: "Adding Progress"},
-    { id: 3, title: "Delete Operations"},
-    { id: 4, title: "Team Features"}
+    { id: 3, title: "Team Features"},
+    { id: 4, title: "Delete Operations"},
+    { id: 5, title: "Redux Solution"},
+    { id: 6, title: "Context API"},
+    { id: 7, title: "GraphQL"},
+    { id: 8, title: "Event-Driven API"},
+    { id: 9, title: "Summary"}
   ]
 
   const resetDemo = () => {
@@ -41,14 +53,25 @@ const PhaseDemo = () => {
         return <Phase3Demo key={key} />
       case 4:
         return <Phase4Demo key={key} />
+      case 5:
+        return <PhaseReduxDemo key={key} />
+      case 6:
+        return <PhaseContextDemo key={key} />
+      case 7:
+        return <PhaseGraphQLDemo key={key} />
+      case 8:
+        return <PhaseEventfulDemo key={key} />
+      case 9:
+        return <PhaseSummaryDemo key={key} />
       default:
         return <Phase1Demo key={key} />
     }
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <div className="min-h-screen bg-gray-50 p-8">
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <div className="min-h-screen bg-gray-50 p-8">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
           <div className="text-center mb-8">
@@ -90,8 +113,9 @@ const PhaseDemo = () => {
             {renderCurrentPhase()}
           </div>
         </div>
-      </div>
-    </QueryClientProvider>
+        </div>
+      </QueryClientProvider>
+    </Provider>
   )
 }
 

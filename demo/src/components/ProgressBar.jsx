@@ -1,22 +1,26 @@
 import React from 'react'
+import { TrendingUp } from 'lucide-react'
 
 export function ProgressBar({ progress, isLoading }) {
   return (
-    <div className="progress-section" style={{ position: 'relative' }}>
-      <div className="progress-label">Team Progress</div>
-      <div className="progress-bar">
+    <div className="bg-white p-4 rounded-lg border relative">
+      <h5 className="font-medium mb-2 flex items-center text-sm">
+        <TrendingUp className="mr-2" size={16} />
+        Progress
+      </h5>
+      <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
         <div 
-          className="progress-fill" 
+          className="bg-blue-600 h-2 rounded-full transition-all duration-300"
           style={{ width: `${progress * 100}%` }}
-        ></div>
+        />
       </div>
-      <div className="progress-text">
-        {Math.round(progress * 100)}% complete
+      <div className="text-lg font-semibold text-gray-900">
+        {Math.round(progress * 100)}%
       </div>
       
       {isLoading && (
-        <div className="loading-overlay">
-          <div className="loading-spinner"></div>
+        <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center rounded-lg">
+          <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
         </div>
       )}
     </div>

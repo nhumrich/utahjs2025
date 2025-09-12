@@ -28,67 +28,38 @@ export function AddTaskForm({ onAddTask, isSubmitting = false, availableTasks = 
     return (
       <button
         onClick={() => setIsExpanded(true)}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.5rem',
-          padding: '0.75rem',
-          border: '2px dashed #ddd',
-          borderRadius: '8px',
-          background: 'none',
-          color: '#666',
-          cursor: 'pointer',
-          width: '100%',
-          fontSize: '0.9rem'
-        }}
+        className="flex items-center space-x-2 w-full p-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-gray-400 transition-colors text-gray-600 hover:text-gray-800"
       >
         <Plus size={16} />
-        Add new task
+        <span className="text-sm">Add new task</span>
       </button>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{
-      border: '2px solid #007bff',
-      borderRadius: '8px',
-      padding: '1rem',
-      background: '#f8f9fa'
-    }}>
-      <div style={{ marginBottom: '0.75rem' }}>
+    <form onSubmit={handleSubmit} className="p-3 border-2 border-blue-300 rounded-lg bg-blue-50">
+      <div className="mb-3">
         <input
           type="text"
-          placeholder="Task title..."
+          placeholder="Enter task title..."
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           disabled={isSubmitting}
           autoFocus
-          style={{
-            width: '100%',
-            padding: '0.5rem',
-            border: '1px solid #ddd',
-            borderRadius: '4px',
-            fontSize: '0.9rem'
-          }}
+          className="w-full px-2 py-1 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50"
         />
       </div>
       
-      <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '0.75rem' }}>
-        <div style={{ flex: 1 }}>
-          <label style={{ fontSize: '0.8rem', color: '#666', display: 'block', marginBottom: '0.25rem' }}>
+      <div className="flex space-x-3 mb-3">
+        <div className="flex-1">
+          <label className="block text-xs text-gray-600 mb-1">
             Priority
           </label>
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value)}
             disabled={isSubmitting}
-            style={{
-              width: '100%',
-              padding: '0.25rem',
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              fontSize: '0.8rem'
-            }}
+            className="w-full px-2 py-1 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
           >
             <option value="low">Low</option>
             <option value="medium">Medium</option>
@@ -96,21 +67,15 @@ export function AddTaskForm({ onAddTask, isSubmitting = false, availableTasks = 
           </select>
         </div>
         
-        <div style={{ flex: 1 }}>
-          <label style={{ fontSize: '0.8rem', color: '#666', display: 'block', marginBottom: '0.25rem' }}>
+        <div className="flex-1">
+          <label className="block text-xs text-gray-600 mb-1">
             Blocked by
           </label>
           <select
             value={blockedBy}
             onChange={(e) => setBlockedBy(e.target.value)}
             disabled={isSubmitting}
-            style={{
-              width: '100%',
-              padding: '0.25rem',
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              fontSize: '0.8rem'
-            }}
+            className="w-full px-2 py-1 text-xs border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
           >
             <option value="">None</option>
             {availableTasks.filter(task => !task.completed).map(task => (
@@ -122,36 +87,28 @@ export function AddTaskForm({ onAddTask, isSubmitting = false, availableTasks = 
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: '0.5rem' }}>
+      <div className="flex space-x-2">
         <button
           type="submit"
           disabled={!title.trim() || isSubmitting}
-          style={{
-            padding: '0.5rem 1rem',
-            background: '#007bff',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: !title.trim() || isSubmitting ? 'not-allowed' : 'pointer',
-            opacity: !title.trim() || isSubmitting ? 0.6 : 1,
-            fontSize: '0.8rem'
-          }}
+          className="px-3 py-1 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
-          {isSubmitting ? 'Adding...' : 'Add Task'}
+          {isSubmitting ? (
+            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          ) : (
+            'Add'
+          )}
         </button>
         <button
           type="button"
-          onClick={() => setIsExpanded(false)}
-          disabled={isSubmitting}
-          style={{
-            padding: '0.5rem 1rem',
-            background: 'none',
-            color: '#666',
-            border: '1px solid #ddd',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            fontSize: '0.8rem'
+          onClick={() => {
+            setIsExpanded(false)
+            setTitle('')
+            setPriority('medium')
+            setBlockedBy('')
           }}
+          disabled={isSubmitting}
+          className="px-3 py-1 text-sm text-gray-600 border border-gray-300 rounded-md hover:bg-gray-100 disabled:opacity-50 transition-colors"
         >
           Cancel
         </button>
